@@ -175,16 +175,27 @@
             <h2 class="card-title">Full Loan Portfolio Ledger</h2>
             <p class="card-subtitle">All credit facilities sorted by outstanding balance</p>
         </div>
-        <form method="get" class="search-form">
-            {% if filters.segment %}<input type="hidden" name="segment" value="{{ filters.segment }}">{% endif %}
-            {% if filters.region %}<input type="hidden" name="region" value="{{ filters.region }}">{% endif %}
-            {% if filters.gender %}<input type="hidden" name="gender" value="{{ filters.gender }}">{% endif %}
-            {% if filters.account_type %}<input type="hidden" name="account_type" value="{{ filters.account_type }}">{% endif %}
-            {% if filters.channel %}<input type="hidden" name="channel" value="{{ filters.channel }}">{% endif %}
-            {% if filters.loan_status %}<input type="hidden" name="loan_status" value="{{ filters.loan_status }}">{% endif %}
-            <input class="search-input" type="text" name="q" value="{{ search_q }}" placeholder="Search Loan ID, Customer ID, Type...">
-            <button type="submit" class="btn btn-primary">Search</button>
-        </form>
+        
+<form method="get" class="search-form">
+    <input
+        class="search-input"
+        type="text"
+        name="q"
+        value="{{ search_q }}"
+        placeholder="Search Loan ID, Customer ID, Type, Status, Region..."
+    >
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+
+    {% if search_q %}
+        <a href="{% url 'analytics:loans' %}" class="btn">
+            Clear
+        </a>
+    {% endif %}
+</form>
+
     </div>
     <div class="table-wrap">
         <table class="data-table">
