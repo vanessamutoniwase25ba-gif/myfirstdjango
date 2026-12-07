@@ -37,11 +37,7 @@
             <a href="{% url 'analytics:loans' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'loans' %}active{% endif %}">
                 <span class="nav-dot"></span> Loans &amp; Credit Risk
             </a>
-
-            <div class="nav-section-label">Case Study &amp; Governance</div>
-            <a href="{% url 'analytics:insights' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'insights' %}active{% endif %}">
-                <span class="nav-dot"></span> Quality, Insights &amp; Q&amp;A
-            </a>
+            
         </nav>
 
         <div class="sidebar-footer">
