@@ -144,28 +144,42 @@ def customers_view(request: HttpRequest) -> HttpResponse:
     return render(request, "analytics/customers.html", ctx)
 
 
+
 def accounts_view(request: HttpRequest) -> HttpResponse:
     """Deposit portfolio, account types, dormancy, customer count vs value, and top 10 depositors."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "accounts")
+
     acct_analytics = build_account_analytics(accounts, customers)
     segment_matrix = build_segment_matrix(customers, accounts, transactions, loans)
     regional_summary = build_regional_summary(customers, accounts, transactions, loans)
 
+    # Search functionality
     search_q = request.GET.get("q", "").strip()
+
     acct_list = accounts.select_related("customer")
+
     if search_q:
         acct_list = acct_list.filter(
             Q(account_id__icontains=search_q)
-            | Q(customer_id__icontains=search_q)
+            | Q(customer__customer_id__icontains=search_q)
             | Q(account_type__icontains=search_q)
+            | Q(account_status__icontains=search_q)
+            | Q(segment__icontains=search_q)
             | Q(region__icontains=search_q)
+            | Q(gender__icontains=search_q)
         )
-    page_obj = Paginator(acct_list, 15).get_page(request.GET.get("page"))
+
+    # Pagination
+    paginator = Paginator(acct_list, 15)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     chart_payload = {
         "account_types": {
             "labels": [r["account_type"] for r in acct_analytics["by_type"]],
-            "balances_m": [round(r["total_balance"] / 1_000_000, 2) for r in acct_analytics["by_type"]],
+            "balances_m": [
+                round(r["total_balance"] / 1_000_000, 2)
+                for r in acct_analytics["by_type"]
+            ],
             "counts": [r["count"] for r in acct_analytics["by_type"]],
         },
         "count_vs_value": {
@@ -175,19 +189,21 @@ def accounts_view(request: HttpRequest) -> HttpResponse:
         },
         "regional_balances": {
             "labels": [r["region"] for r in regional_summary],
-            "balances_m": [round(r["total_balance"] / 1_000_000, 2) for r in regional_summary],
+            "balances_m": [
+                round(r["total_balance"] / 1_000_000, 2)
+                for r in regional_summary
+            ],
         },
     }
 
-    ctx.update(
-        {
-            "acct_analytics": acct_analytics,
-            "segment_matrix": segment_matrix,
-            "page_obj": page_obj,
-            "search_q": search_q,
-            "chart_payload_json": json.dumps(chart_payload),
-        }
-    )
+    ctx.update({
+        "acct_analytics": acct_analytics,
+        "segment_matrix": segment_matrix,
+        "page_obj": page_obj,
+        "search_q": search_q,
+        "chart_payload_json": json.dumps(chart_payload),
+    })
+
     return render(request, "analytics/accounts.html", ctx)
 
 
