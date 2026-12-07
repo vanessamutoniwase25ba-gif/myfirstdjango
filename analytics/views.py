@@ -264,62 +264,81 @@ def transactions_view(request: HttpRequest) -> HttpResponse:
     return render(request, "analytics/transactions.html", ctx)
 
 
+
 def loans_view(request: HttpRequest) -> HttpResponse:
     """Loan portfolio, credit quality, NPL exposure by segment/region/type, and risk actions."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "loans")
+
     loan_analytics = build_loan_analytics(loans)
     segment_matrix = build_segment_matrix(customers, accounts, transactions, loans)
     regional_summary = build_regional_summary(customers, accounts, transactions, loans)
 
+    # Search functionality
     search_q = request.GET.get("q", "").strip()
+
     loan_list = loans.select_related("customer")
+
     if search_q:
         loan_list = loan_list.filter(
             Q(loan_id__icontains=search_q)
-            | Q(customer_id__icontains=search_q)
+            | Q(customer__customer_id__icontains=search_q)
             | Q(loan_type__icontains=search_q)
             | Q(loan_status__icontains=search_q)
+            | Q(segment__icontains=search_q)
+            | Q(region__icontains=search_q)
+            | Q(gender__icontains=search_q)
         )
-    page_obj = Paginator(loan_list, 15).get_page(request.GET.get("page"))
+
+    # Pagination
+    paginator = Paginator(loan_list, 15)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     chart_payload = {
         "status": {
             "labels": [r["loan_status"] for r in loan_analytics["by_status"]],
             "outstanding_m": [
-                round(r["outstanding"] / 1_000_000, 2) for r in loan_analytics["by_status"]
+                round(r["outstanding"] / 1_000_000, 2)
+                for r in loan_analytics["by_status"]
             ],
             "counts": [r["count"] for r in loan_analytics["by_status"]],
         },
         "types": {
             "labels": [r["loan_type"] for r in loan_analytics["by_type"]],
             "outstanding_m": [
-                round(r["outstanding"] / 1_000_000, 2) for r in loan_analytics["by_type"]
+                round(r["outstanding"] / 1_000_000, 2)
+                for r in loan_analytics["by_type"]
             ],
             "npl_pct": [r["npl_pct"] for r in loan_analytics["by_type"]],
         },
         "segment_npl": {
             "labels": [r["segment"] for r in segment_matrix],
-            "outstanding_m": [round(r["loan_outstanding"] / 1_000_000, 2) for r in segment_matrix],
+            "outstanding_m": [
+                round(r["loan_outstanding"] / 1_000_000, 2)
+                for r in segment_matrix
+            ],
             "npl_pct": [r["npl_pct"] for r in segment_matrix],
         },
         "regional_npl": {
             "labels": [r["region"] for r in regional_summary],
-            "outstanding_m": [round(r["loan_outstanding"] / 1_000_000, 2) for r in regional_summary],
+            "outstanding_m": [
+                round(r["loan_outstanding"] / 1_000_000, 2)
+                for r in regional_summary
+            ],
             "npl_pct": [r["npl_pct"] for r in regional_summary],
         },
     }
 
-    ctx.update(
-        {
-            "loan_analytics": loan_analytics,
-            "segment_matrix": segment_matrix,
-            "regional_summary": regional_summary,
-            "page_obj": page_obj,
-            "search_q": search_q,
-            "chart_payload_json": json.dumps(chart_payload),
-        }
-    )
+    ctx.update({
+        "loan_analytics": loan_analytics,
+        "segment_matrix": segment_matrix,
+        "regional_summary": regional_summary,
+        "page_obj": page_obj,
+        "search_q": search_q,
+        "chart_payload_json": json.dumps(chart_payload),
+    })
+
     return render(request, "analytics/loans.html", ctx)
+
 
 
 def insights_view(request: HttpRequest) -> HttpResponse:
