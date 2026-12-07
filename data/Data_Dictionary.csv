@@ -1,0 +1,15 @@
+Table,Field,Description
+Customers,Customer_ID,Unique customer identifier
+Customers,Branch_ID,Primary branch
+Customers,Segment,"Retail, Corporate, Agribusiness, Institutional Banking, SME"
+Customers,Age,Customer age
+Accounts,Customer_ID,Links account to customer
+Accounts,Account_Type,"Current, Savings, Fixed Deposit"
+Accounts,Balance,Account balance in RWF
+Transactions,Customer_ID,Links transaction to customer
+Transactions,Channel,"Branch, ATM, Mobile, Internet, POS, Agent"
+Transactions,Amount,Transaction amount in RWF
+Loans,Customer_ID,Links loan to customer
+Loans,Loan_Type,"Personal, Business, Agriculture, Mortgage, Asset Finance"
+Loans,Outstanding_Balance,Current outstanding balance in RWF
+Loans,Loan_Status,"Performing, Watch, Non-Performing"
