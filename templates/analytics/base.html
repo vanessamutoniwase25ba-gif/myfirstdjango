@@ -19,27 +19,20 @@
                 <div class="brand-subtitle">Executive BI Portal (RWF)</div>
             </div>
         </div>
-
         <nav class="sidebar-nav">
             <div class="nav-section-label">Analytics Modules</div>
-            <a href="{% url 'analytics:overview' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'overview' %}active{% endif %}">
-                <span class="nav-dot"></span> Executive Overview
-            </a>
-            <a href="{% url 'analytics:customers' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'customers' %}active{% endif %}">
-                <span class="nav-dot"></span> Customers &amp; Segments
-            </a>
-            <a href="{% url 'analytics:accounts' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'accounts' %}active{% endif %}">
-                <span class="nav-dot"></span> Accounts &amp; Deposits
-            </a>
-            <a href="{% url 'analytics:transactions' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'transactions' %}active{% endif %}">
-                <span class="nav-dot"></span> Transactions &amp; Digital
-            </a>
-            <a href="{% url 'analytics:loans' %}{% if query_string %}?{{ query_string }}{% endif %}" class="nav-link {% if active_tab == 'loans' %}active{% endif %}">
-                <span class="nav-dot"></span> Loans &amp; Credit Risk
-            </a>
-            
+            <a href="{% url 'analytics:overview' %}" class="nav-link {% if active_tab == 'overview' %}active{% endif %}">
+        <span class="nav-dot"></span> Executive Overview</a>
+            <a href="{% url 'analytics:customers' %}" class="nav-link {% if active_tab == 'customers' %}active{% endif %}">
+        <span class="nav-dot"></span> Customers &amp; Segments </a>
+            <a href="{% url 'analytics:accounts' %}" class="nav-link {% if active_tab == 'accounts' %}active{% endif %}">
+        <span class="nav-dot"></span> Accounts &amp; Deposits </a>
+            <a href="{% url 'analytics:transactions' %}" class="nav-link {% if active_tab == 'transactions' %}active{% endif %}">
+        <span class="nav-dot"></span> Transactions &amp; Digital </a>
+            <a href="{% url 'analytics:loans' %}" class="nav-link {% if active_tab == 'loans' %}active{% endif %}">
+        <span class="nav-dot"></span> Loans &amp; Credit Risk </a>
         </nav>
-
+        
         <div class="sidebar-footer">
             <strong>Banking Dashboard</strong>
             12 Branches &bull; 2,000 Customers<br>
