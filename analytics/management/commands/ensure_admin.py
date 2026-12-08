@@ -14,12 +14,10 @@ class Command(BaseCommand):
 
         User = get_user_model()
         username = os.environ.get("ADMIN_USERNAME", "admin")
-        email = os.environ.get("ADMIN_EMAIL", "admin@example.com")
 
         user, created = User.objects.get_or_create(
             username=username,
             defaults={
-                "email": email,
                 "is_staff": True,
                 "is_superuser": True,
                 "is_active": True,
