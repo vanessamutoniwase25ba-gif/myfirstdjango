@@ -47,9 +47,6 @@
                 <p class="page-subtitle">{% block page_subtitle %}Customers, deposits, digital channels, and loan risk across five banking segments{% endblock %}</p>
             </div>
             <div class="topbar-actions">
-                {% if filters.is_active %}
-                    <span class="badge badge-blue">Filters Active</span>
-                {% endif %}
                 {% if user.is_authenticated %}
                 <span class="badge badge-navy">{{ user.username }}</span>
                 <form method="post" action="{% url 'analytics:logout' %}" style="display:inline;">
