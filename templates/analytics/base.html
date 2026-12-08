@@ -50,6 +50,13 @@
                 {% if filters.is_active %}
                     <span class="badge badge-blue">Filters Active</span>
                 {% endif %}
+                {% if user.is_authenticated %}
+                <span class="badge badge-navy">{{ user.username }}</span>
+                <form method="post" action="{% url 'analytics:logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline">Log Out</button>
+                </form>
+                {% endif %}
             </div>
         </header>
 
