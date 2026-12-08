@@ -24,10 +24,10 @@ from .services import (
 )
 
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from django.shortcuts import redirect
+from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 
@@ -434,29 +434,29 @@ def api_summary(request: HttpRequest) -> JsonResponse:
     )
 
 def login_view(request: HttpRequest) -> HttpResponse:
-    """Sign in an existing user from the database."""
+    """Authenticate an existing database user and redirect to the dashboard."""
     if request.user.is_authenticated:
         return redirect("analytics:overview")
 
-    if request.method == "POST":
-        form = AuthenticationForm(request, data=request.POST)
-        if form.is_valid():
-            login(request, form.get_user())
-            next_url = request.POST.get("next") or request.GET.get("next") or "analytics:overview"
-            return redirect(next_url)
-        messages.error(request, "Invalid username or password.")
-    else:
-        form = AuthenticationForm()
+    next_url = request.POST.get("next") or request.GET.get("next") or "analytics:overview"
 
-    return render(
-        request,
-        "analytics/login.html",
-        {"form": form, "next": request.GET.get("next", "")},
-    )
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            if user.is_active:
+                login(request, user)
+                return redirect(next_url)
+            messages.error(request, "This account is inactive. Contact an admin.")
+        else:
+            messages.error(request, "Invalid username or password. Please check your details and try again.")
+
+    return render(request, "analytics/login.html", {"next": request.GET.get("next", "")})
 
 
 def signup_view(request: HttpRequest) -> HttpResponse:
-    """Register a new user account into the database."""
+    """Register a new user account in the database and log them in."""
     if request.user.is_authenticated:
         return redirect("analytics:overview")
 
@@ -465,8 +465,9 @@ def signup_view(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             user = form.save()
             login(request, user)
-            messages.success(request, f"Welcome, {user.username}! Your account has been created.")
+            messages.success(request, f"Account created! Welcome, {user.username}.")
             return redirect("analytics:overview")
+        messages.error(request, "Please fix the errors below to create your account.")
     else:
         form = UserCreationForm()
 
@@ -475,7 +476,7 @@ def signup_view(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 def logout_view(request: HttpRequest) -> HttpResponse:
-    """Log out the current user and return to the login page."""
+    """Sign out the current user."""
     logout(request)
-    messages.info(request, "You have been signed out.")
+    messages.info(request, "You have been logged out.")
     return redirect("analytics:login")
