@@ -26,8 +26,14 @@ SECRET_KEY = 'django-insecure-k371m9e*0ds0jmrl=lg+e%ypx@8k*##@prj9@-&mq)%5^ksbb6
 DEBUG = False
 
 ALLOWED_HOSTS = [ "myfirstdjango-agot.onrender.com", "localhost", "127.0.0.1",]
-CSRF_TRUSTED_ORIGINS = ["https://myfirstdjango-agot.onrender.com",]
+CSRF_TRUSTED_ORIGINS = [
+    "https://myfirstdjango-agot.onrender.com",
+    "https://*.onrender.com",
+]
 
+LOGIN_URL = 'analytics:login'
+LOGIN_REDIRECT_URL = 'analytics:overview'
+LOGOUT_REDIRECT_URL = 'analytics:login'
 
 # Application definition
 
@@ -147,9 +153,6 @@ MAILERS = {
     },
 }
 
-LOGIN_URL = 'analytics:login'
-LOGIN_REDIRECT_URL = 'analytics:overview'
-LOGOUT_REDIRECT_URL = 'analytics:login'
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']
