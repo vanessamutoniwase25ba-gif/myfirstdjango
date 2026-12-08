@@ -1,22 +1,18 @@
-
 import os
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Creates or updates the Django admin superuser."
+    help = "Creates or updates the admin superuser from ADMIN_PASSWORD."
 
     def handle(self, *args, **options):
         password = os.environ.get("ADMIN_PASSWORD")
-
         if not password:
-            raise CommandError(
-                "ADMIN_PASSWORD is missing from Render environment variables."
-            )
+            self.stdout.write("ADMIN_PASSWORD not set; skipping.")
+            return
 
         User = get_user_model()
-
         username = os.environ.get("ADMIN_USERNAME", "admin")
         email = os.environ.get("ADMIN_EMAIL", "admin@example.com")
 
@@ -29,8 +25,6 @@ class Command(BaseCommand):
                 "is_active": True,
             },
         )
-
-        user.email = email
         user.is_staff = True
         user.is_superuser = True
         user.is_active = True
@@ -38,9 +32,4 @@ class Command(BaseCommand):
         user.save()
 
         action = "Created" if created else "Updated"
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"{action} superuser '{username}' successfully."
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f"{action} superuser '{username}'"))
