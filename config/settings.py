@@ -25,7 +25,11 @@ SECRET_KEY = 'django-insecure-k371m9e*0ds0jmrl=lg+e%ypx@8k*##@prj9@-&mq)%5^ksbb6
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = [ "myfirstdjango-agot.onrender.com", "localhost", "127.0.0.1",]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+
+ALLOWED_HOSTS = ["myfirstdjango-agot.onrender.com", "localhost", "127.0.0.1"]
+
 CSRF_TRUSTED_ORIGINS = [
     "https://myfirstdjango-agot.onrender.com",
     "https://*.onrender.com",
