@@ -5,6 +5,9 @@ from . import views
 app_name = "analytics"
 
 urlpatterns = [
+    path("login/", views.login_view, name="login"),
+    path("signup/", views.signup_view, name="signup"),
+    path("logout/", views.logout_view, name="logout"),
     path("", views.overview_view, name="overview"),
     path("customers/", views.customers_view, name="customers"),
     path("accounts/", views.accounts_view, name="accounts"),
