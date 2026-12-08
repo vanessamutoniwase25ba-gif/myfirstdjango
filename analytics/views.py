@@ -23,6 +23,13 @@ from .services import (
     get_filter_options,
 )
 
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.shortcuts import redirect
+from django.views.decorators.http import require_POST
+
 
 def _base_context(request: HttpRequest, active_tab: str) -> tuple[dict, tuple]:
     filters = DashboardFilters.from_request(request)
@@ -40,6 +47,7 @@ def _base_context(request: HttpRequest, active_tab: str) -> tuple[dict, tuple]:
     return ctx, querysets
 
 
+@login_required
 def overview_view(request: HttpRequest) -> HttpResponse:
     """Executive overview dashboard with KPIs and multi-domain charts."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "overview")
@@ -95,6 +103,7 @@ def overview_view(request: HttpRequest) -> HttpResponse:
     return render(request, "analytics/overview.html", ctx)
 
 
+@login_required
 def customers_view(request: HttpRequest) -> HttpResponse:
     """Customer profile, demographics, tenure, branch distribution, and 5-segment comparison."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "customers")
@@ -144,7 +153,7 @@ def customers_view(request: HttpRequest) -> HttpResponse:
     return render(request, "analytics/customers.html", ctx)
 
 
-
+@login_required
 def accounts_view(request: HttpRequest) -> HttpResponse:
     """Deposit portfolio, account types, dormancy, customer count vs value, and top 10 depositors."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "accounts")
@@ -207,6 +216,7 @@ def accounts_view(request: HttpRequest) -> HttpResponse:
     return render(request, "analytics/accounts.html", ctx)
 
 
+@login_required
 def transactions_view(request: HttpRequest) -> HttpResponse:
     """Transaction channels, digital adoption (Mobile + Internet), types, and monthly trends."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "transactions")
@@ -265,6 +275,7 @@ def transactions_view(request: HttpRequest) -> HttpResponse:
 
 
 
+@login_required
 def loans_view(request: HttpRequest) -> HttpResponse:
     """Loan portfolio, credit quality, NPL exposure by segment/region/type, and risk actions."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "loans")
@@ -341,6 +352,7 @@ def loans_view(request: HttpRequest) -> HttpResponse:
 
 
 
+@login_required
 def insights_view(request: HttpRequest) -> HttpResponse:
     """Business understanding, data-quality audit, recommendations, and Q&A guide."""
     ctx, (customers, accounts, transactions, loans) = _base_context(request, "insights")
@@ -358,6 +370,7 @@ def insights_view(request: HttpRequest) -> HttpResponse:
     return render(request, "analytics/insights.html", ctx)
 
 
+@login_required
 def export_segment_summary_csv(request: HttpRequest) -> HttpResponse:
     """Export the currently filtered 5-segment summary table as a CSV download."""
     filters = DashboardFilters.from_request(request)
@@ -407,6 +420,7 @@ def export_segment_summary_csv(request: HttpRequest) -> HttpResponse:
     return response
 
 
+@login_required
 def api_summary(request: HttpRequest) -> JsonResponse:
     """JSON API returning filtered KPIs and segment summary."""
     filters = DashboardFilters.from_request(request)
@@ -418,3 +432,50 @@ def api_summary(request: HttpRequest) -> JsonResponse:
             "segments": build_segment_matrix(customers, accounts, transactions, loans),
         }
     )
+
+def login_view(request: HttpRequest) -> HttpResponse:
+    """Sign in an existing user from the database."""
+    if request.user.is_authenticated:
+        return redirect("analytics:overview")
+
+    if request.method == "POST":
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            login(request, form.get_user())
+            next_url = request.POST.get("next") or request.GET.get("next") or "analytics:overview"
+            return redirect(next_url)
+        messages.error(request, "Invalid username or password.")
+    else:
+        form = AuthenticationForm()
+
+    return render(
+        request,
+        "analytics/login.html",
+        {"form": form, "next": request.GET.get("next", "")},
+    )
+
+
+def signup_view(request: HttpRequest) -> HttpResponse:
+    """Register a new user account into the database."""
+    if request.user.is_authenticated:
+        return redirect("analytics:overview")
+
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"Welcome, {user.username}! Your account has been created.")
+            return redirect("analytics:overview")
+    else:
+        form = UserCreationForm()
+
+    return render(request, "analytics/signup.html", {"form": form})
+
+
+@require_POST
+def logout_view(request: HttpRequest) -> HttpResponse:
+    """Log out the current user and return to the login page."""
+    logout(request)
+    messages.info(request, "You have been signed out.")
+    return redirect("analytics:login")
