@@ -150,3 +150,6 @@ MAILERS = {
 LOGIN_URL = 'analytics:login'
 LOGIN_REDIRECT_URL = 'analytics:overview'
 LOGOUT_REDIRECT_URL = 'analytics:login'
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']
