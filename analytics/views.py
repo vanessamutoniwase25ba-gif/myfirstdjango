@@ -30,6 +30,25 @@ from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
+from functools import wraps
+from django.shortcuts import redirect
+
+def regular_user_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect("analytics:login")
+
+        if request.user.is_staff or request.user.is_superuser:
+            messages.error(
+                request,
+                "Administrators must use the Admin Panel."
+            )
+            return redirect("analytics:login")
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
 
 def _base_context(request: HttpRequest, active_tab: str) -> tuple[dict, tuple]:
     filters = DashboardFilters.from_request(request)
@@ -433,26 +452,77 @@ def api_summary(request: HttpRequest) -> JsonResponse:
         }
     )
 
+
+
 def login_view(request: HttpRequest) -> HttpResponse:
-    """Authenticate an existing database user and redirect to the dashboard."""
+    """Authenticate regular users only."""
+
+    # Check whether someone is already logged in
     if request.user.is_authenticated:
+
+        # Prevent administrators from accessing the user portal
+        if request.user.is_staff or request.user.is_superuser:
+            messages.error(
+                request,
+                "You are logged in as an administrator. "
+                "Please use the Admin Panel."
+            )
+            return render(request, "analytics/login.html")
+
+        # Regular users go directly to their dashboard
         return redirect("analytics:overview")
 
-    next_url = request.POST.get("next") or request.GET.get("next") or "analytics:overview"
-
+    # Process login form submission
     if request.method == "POST":
+
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            if user.is_active:
-                login(request, user)
-                return redirect(next_url)
-            messages.error(request, "This account is inactive. Contact an admin.")
-        else:
-            messages.error(request, "Invalid username or password. Please check your details and try again.")
 
-    return render(request, "analytics/login.html", {"next": request.GET.get("next", "")})
+        # Authenticate user credentials
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+
+            # Check whether the account is active
+            if not user.is_active:
+                messages.error(
+                    request,
+                    "This account is inactive. Please contact an admin."
+                )
+
+            # Block administrators from using the normal login
+            elif user.is_staff or user.is_superuser:
+                messages.error(
+                    request,
+                    "Administrators must use the Admin Panel."
+                )
+
+            # Allow regular users to log in
+            else:
+                login(request, user)
+                messages.success(
+                    request,
+                    f"Welcome back, {user.username}!"
+                )
+                return redirect("analytics:overview")
+
+        else:
+            messages.error(
+                request,
+                "Invalid username or password. "
+                "Please check your details and try again."
+            )
+
+    # Display the login page
+    return render(
+        request,
+        "analytics/login.html",
+        {"next": request.GET.get("next", "")}
+    )
 
 
 def signup_view(request: HttpRequest) -> HttpResponse:
