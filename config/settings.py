@@ -24,7 +24,7 @@ SECRET_KEY = 'django-insecure-k371m9e*0ds0jmrl=lg+e%ypx@8k*##@prj9@-&mq)%5^ksbb6
 
 # SECURITY WARNING: don't run with debug turned on in production!
 
-DEBUG = False
+DEBUG = True
 
 CSRF_COOKIE_NAME = "bankanalytics_csrftoken"
 SESSION_COOKIE_NAME = "bankanalytics_sessionid"
@@ -32,11 +32,7 @@ SESSION_COOKIE_NAME = "bankanalytics_sessionid"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
 
-ALLOWED_HOSTS = [
-    "myfirstdjango-agot.onrender.com",
-    "localhost",
-    "127.0.0.1",
-]
+ALLOWED_HOSTS = ['*']
 
 CSRF_TRUSTED_ORIGINS = [
     "https://myfirstdjango-agot.onrender.com",
